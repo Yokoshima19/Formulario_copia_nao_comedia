@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: laravel_app
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    environment:
+      - PHP_UPLOAD_MAX_FILESIZE=300M
+      - PHP_POST_MAX_SIZE=350M
+
+  db:
+    image: mysql:8.3
+    container_name: mysql_db
+    environment:
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  node:
+    image: node:22
+    container_name: node_app
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: tail -f /dev/null
+
+volumes:
+  mysqldata:
